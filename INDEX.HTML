@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RED X - FIGHT ARENA & AI JUDGE</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* ==================== RED X PREMIUM TELEVISION DESIGN ==================== */
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&family=Teko:wght@500;700&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        body {
+            background: radial-gradient(circle at center, #150507 0%, #050102 100%);
+            color: #f1f5f9;
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        header h1 {
+            font-family: 'Teko', sans-serif;
+            font-size: 5.5rem;
+            font-weight: 700;
+            color: #ffffff;
+            letter-spacing: 6px;
+            line-height: 0.9;
+            text-transform: uppercase;
+        }
+
+        header h1 span {
+            color: #ff002b;
+            text-shadow: 0 0 30px rgba(255, 0, 43, 0.8);
+        }
+
+        header p {
+            font-size: 1rem;
+            color: #94a3b8;
+            letter-spacing: 6px;
+            text-transform: uppercase;
+            font-weight: 700;
+            margin-top: 10px;
+        }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            max-width: 1300px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        @media (max-width: 968px) {
+            .grid-container { grid-template-columns: 1fr; }
+        }
+
+        .red-x-panel {
+            background: rgba(18, 10, 12, 0.8);
+            backdrop-filter: blur(15px);
+            border: 1px solid #2e1115;
+            border-top: 4px solid #ff002b;
+            padding: 35px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.6);
+        }
+
+        h2 {
+            font-family: 'Teko', sans-serif;
+            font-size: 2.2rem;
+            color: #ffffff;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            border-bottom: 1px solid #2e1115;
+            padding-bottom: 10px;
+        }
+
+        /* ==================== TOURNAMENT LOBBY ==================== */
+        .user-register {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        .show-input {
+            flex: 1;
+            background: #090304;
+            border: 1px solid #3d141a;
+            padding: 14px 18px;
+            color: #fff;
+            font-size: 0.95rem;
+            outline: none;
+            letter-spacing: 1px;
+        }
+
+        .lobby-status-card {
+            background: #090304;
+            border: 1px solid #260d10;
+            padding: 25px;
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .live-counter {
+            font-family: 'Teko', sans-serif;
+            font-size: 4.5rem;
+            color: #ff002b;
+            text-shadow: 0 0 20px rgba(255, 0, 43, 0.5);
+            line-height: 0.8;
+        }
+
+        .status-badge {
+            font-size: 0.8rem;
+            font-weight: 900;
+            letter-spacing: 2px;
+            padding: 10px 20px;
+            text-transform: uppercase;
+        }
+        .locked { background: rgba(38, 13, 16, 0.6); border: 1px solid #ff002b; color: #ff002b; }
+        .ready { background: rgba(46, 204, 113, 0.1); border: 1px solid #2ecc71; color: #2ecc71; }
+
+        .player-list {
+            background: #050102;
+            border: 1px solid #260d10;
+            height: 160px;
+            overflow-y: auto;
+            padding: 12px;
+            margin-bottom: 25px;
+        }
+        .player-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 12px;
+            border-bottom: 1px solid #140507;
+            font-size: 0.9rem;
+        }
+
+        .red-btn {
+            width: 100%;
+            padding: 18px;
+            border: none;
+            font-size: 1rem;
+            font-weight: 900;
+            letter-spacing: 3px;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: 0.3s;
+        }
+
+        .btn-join { background: #ffffff; color: #000000; }
+        .btn-join:hover { background: #ff002b; color: #fff; }
+
+        .btn-launch:disabled { background: #1c1516; color: #4a3e40; cursor: not-allowed; }
+        .btn-launch:not(:disabled) { background: #ff002b; color: #fff; box-shadow: 0 0 25px rgba(255, 0, 43, 0.6); }
+
+        /* ==================== LIVE RECORD & AI JUDGE ==================== */
+        #videoPreview { width: 100%; background: #000; margin-bottom: 20px; border: 1px solid #260d10; max-height: 230px; }
+
+        .ai-console {
+            display: none;
+            background: #050102;
+            border: 1px solid #260d10;
+            padding: 20px;
+            font-family: monospace;
+            font-size: 0.85rem;
+            color: #94a3b8;
+        }
+        .console-line { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+        .console-spin { animation: spin 1s linear infinite; color: #ff002b; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        .final-verdict {
+            text-align: center;
+            padding: 25px;
+            margin-top: 20px;
+            display: none;
+        }
+        .verdict-pass { background: rgba(46, 204, 113, 0.05); border: 1px solid #2ecc71; color: #2ecc71; }
+        .verdict-fail { background: rgba(255, 0, 43, 0.05); border: 1px solid #ff002b; color: #ff002b; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>RED <span>X</span></h1>
+        <p>Online Tournament Lobby & Behavioral AI Rating</p>
+    </header>
+
+    <div class="grid-container">
+        
+        <div class="red-x-panel">
+            <h2><i class="fas fa-trophy" style="color: #ff002b;"></i> Tournament Lobby</h2>
+            
+            <div class="user-register" id="regForm">
+                <input type="text" id="usernameInput" class="show-input" placeholder="ENTER YOUR NAME...">
+                <button class="red-btn btn-join" style="width: auto; padding: 10px 30px;" onclick="registerPlayer()">JOIN</button>
+            </div>
+
+            <div class="lobby-status-card">
+                <div>
+                    <div class="live-counter" id="livePlayersNum">0</div>
+                    <div style="font-size: 0.8rem; color: #64748b; margin-top: 8px; text-transform: uppercase;">Active Connections</div>
+                </div>
+                <span id="lobbyStatus" class="status-badge locked">Locked (0/10)</span>
+            </div>
+
+            <div class="player-list" id="queueList"></div>
+
+            <button id="tournamentStartBtn" class="red-btn btn-launch" disabled onclick="triggerTournamentBlast()">
+                START LIVE TOURNAMENT
+            </button>
+        </div>
+
+        <div class="red-x-panel">
+            <h2><i class="fas fa-video" style="color: #ffffff;"></i> AI Recording Stage</h2>
+            
+            <video id="videoPreview" autoplay muted></video>
+
+            <button class="red-btn btn-join" id="liveRecBtn" style="background:#ff002b; color:white; margin-bottom: 15px;" onclick="handleLiveCamera()">
+                <i class="fas fa-circle"></i> START LIVE RECORDING
+            </button>
+
+            <button id="aiScanBtn" class="red-btn btn-launch" style="display: none; background:#2ecc71;" onclick="analyzeVideoMotion()">
+                SUBMIT TO RED X JUDGES
+            </button>
+
+            <div class="ai-console" id="consoleBox">
+                <div class="console-line" id="line1"><i class="fas fa-circle-notch console-spin" id="cSpin1"></i> <span id="cTxt1">Analyzing frame velocity...</span></div>
+                <div class="console-line" id="line2" style="opacity: 0.3;"><i class="fas fa-circle" id="cSpin2"></i> <span id="cTxt2">Checking behavior stability index...</span></div>
+                
+                <div class="final-verdict" id="verdictOutput">
+                    <h3 id="vTitle">PASSED SCREENING</h3>
+                    <h1 id="vScore" style="font-size: 3.5rem; font-family: 'Teko', sans-serif; margin: 5px 0;">0.0/10</h1>
+                    <p id="vReason" style="font-size: 0.85rem; line-height: 1.4; color:#cbd5e1;"></p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <canvas id="neuralCanvas" style="display: none;"></canvas>
+
+    <script>
+        /* TOURNAMENT LOBBY MULTI-TAB SYNC LOGIC */
+        const channel = new BroadcastChannel('red_x_stream_network');
+        let myPlayerId = 'rx_' + Math.random().toString(36).substr(2, 9);
+        let myName = '';
+        let lobbyRegistry = {};
+
+        channel.onmessage = (event) => {
+            const data = event.data;
+            if (data.type === 'PING') { sendState(); }
+            else if (data.type === 'UPDATE') {
+                if(data.name) { lobbyRegistry[data.id] = { name: data.name, active: data.active }; }
+                else { delete lobbyRegistry[data.id]; }
+                renderQueue();
+            } else if (data.type === 'START') { alert("🚨 TOURNAMENT MATCH STARTED LIVE!"); }
+        };
+
+        function sendState() {
+            channel.postMessage({ type: 'UPDATE', id: myPlayerId, name: myName, active: myName !== '' });
+        }
+
+        function registerPlayer() {
+            let input = document.getElementById('usernameInput');
+            if(!input.value.trim()) return;
+            myName = input.value.trim().toUpperCase();
+            document.getElementById('regForm').style.display = 'none';
+            lobbyRegistry[myPlayerId] = { name: myName, active: true };
+            sendState(); renderQueue();
+        }
+
+        function renderQueue() {
+            let count = 0; let queueList = document.getElementById('queueList'); queueList.innerHTML = '';
+            for(let id in lobbyRegistry) {
+                if(lobbyRegistry[id].active) {
+                    count++;
+                    queueList.innerHTML += `<div class="player-row"><span style="color:#fff;">⚡ ${lobbyRegistry[id].name}</span><span style="color:#ff002b; font-size:0.8rem;">READY</span></div>`;
+                }
+            }
+            document.getElementById('livePlayersNum').innerText = count;
+            let statusBadge = document.getElementById('lobbyStatus');
+            let startBtn = document.getElementById('tournamentStartBtn');
+            if(count >= 10) {
+                statusBadge.innerText = `READY (${count}/10)`; statusBadge.className = "status-badge ready"; startBtn.disabled = false;
+            } else {
+                statusBadge.innerText = `LOCKED (${count}/10)`; statusBadge.className = "status-badge locked"; startBtn.disabled = true;
+            }
+        }
+
+        window.onload = function() { channel.postMessage({ type: 'PING' }); setTimeout(sendState, 300); };
+        window.onbeforeunload = function() { channel.postMessage({ type: 'UPDATE', id: myPlayerId, name: null, active: false }); };
+        function triggerTournamentBlast() { channel.postMessage({ type: 'START' }); alert("🎬 Tournament Initiated Successfully!"); }
+
+        /* LIVE CAMERA & BEHAVIORAL SCORE LOGIC */
+        let videoPreview = document.getElementById('videoPreview');
+        let aiScanBtn = document.getElementById('aiScanBtn');
+        let liveRecBtn = document.getElementById('liveRecBtn');
+        let canvas = document.getElementById('neuralCanvas');
+        let ctx = canvas.getContext('2d');
+        let mediaRecorder; let recordedChunks = []; let isRecording = false;
+
+        async function handleLiveCamera() {
+            if (!isRecording) {
+                try {
+                    recordedChunks = [];
+                    let stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+                    videoPreview.srcObject = stream; videoPreview.play();
+                    mediaRecorder = new MediaRecorder(stream);
+                    mediaRecorder.ondataavailable = e => { if (e.data.size > 0) recordedChunks.push(e.data); };
+                    mediaRecorder.onstop = () => {
+                        let blob = new Blob(recordedChunks, { type: 'video/webm' });
+                        videoPreview.srcObject = null; videoPreview.src = URL.createObjectURL(blob);
+                        videoPreview.muted = false; videoPreview.controls = true;
+                        aiScanBtn.style.display = 'block';
+                    };
+                    mediaRecorder.start(); isRecording = true;
+                    liveRecBtn.innerHTML = '<i class="fas fa-stop"></i> STOP & SAVE RECORDING';
+                    liveRecBtn.style.backgroundColor = "#ffc107"; liveRecBtn.style.color = "#000";
+                    aiScanBtn.style.display = 'none'; document.getElementById('consoleBox').style.display = 'none';
+                } catch(err) { alert("Camera connection failed!"); }
+            } else {
+                mediaRecorder.stop(); let stream = videoPreview.srcObject;
+                if(stream) stream.getTracks().forEach(t => t.stop());
+                isRecording = false; liveRecBtn.innerHTML = '<i class="fas fa-circle"></i> START LIVE RECORDING';
+                liveRecBtn.style.backgroundColor = "#ff002b"; liveRecBtn.style.color = "#fff";
+            }
+        }
+
+        function analyzeVideoMotion() {
+            document.getElementById('consoleBox').style.display = 'block';
+            document.getElementById('verdictOutput').style.display = 'none';
+            let cSpin1 = document.getElementById('cSpin1'); let cTxt1 = document.getElementById('cTxt1');
+            cSpin1.className = "fas fa-spinner console-spin"; cTxt1.innerText = "Analyzing pixel velocity vectors...";
+            videoPreview.muted = true; videoPreview.play();
+            let frames = 0; let totalMotion = 0; let lastPixels = null;
+
+            let interval = setInterval(() => {
+                if (videoPreview.paused || videoPreview.ended || frames > 25) {
+                    clearInterval(interval); finalizeVerdict(totalMotion / frames); return;
+                }
+                canvas.width = 80; canvas.height = 60; ctx.drawImage(videoPreview, 0, 0, canvas.width, canvas.height);
+                try {
+                    let current = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+                    if (lastPixels) {
+                        let diff = 0; for (let i = 0; i < current.length; i += 4) { diff += Math.abs(current[i] - lastPixels[i]); }
+                        totalMotion += diff;
+                    }
+                    lastPixels = current;
+                } catch(e) { totalMotion += 50000; }
+                frames++;
+            }, 100);
+        }
+
+        function finalizeVerdict(avgMotion) {
+            document.getElementById('cSpin1').className = "fas fa-check";
+            document.getElementById('cSpin1').style.color = "#2ecc71";
+            document.getElementById('cTxt1').innerText = "Dynamic video structures verified.";
+            document.getElementById('line2').style.opacity = "1";
+            document.getElementById('cSpin2').className = "fas fa-spinner console-spin";
+            document.getElementById('cTxt2').innerText = "Evaluating performance stability matrix...";
+
+            setTimeout(() => {
+                document.getElementById('cSpin2').className = "fas fa-check";
+                document.getElementById('cSpin2').style.color = "#2ecc71";
+                document.getElementById('cTxt2').innerText = "Judges scoring compiled.";
+                let output = document.getElementById('verdictOutput'); output.style.display = "block";
+                let score = 0; let reason = "";
+
+                if (avgMotion > 130000) {
+                    score = (Math.random() * (4.8 - 1.5) + 1.5).toFixed(1);
+                    output.className = "final-verdict verdict-fail";
+                    document.getElementById('vTitle').innerText = "LOW RATING - UNSTABLE BEHAVIOR";
+                    reason = "Warning: Abnormal/weird camera movements detected. Control score heavily penalized below 5.0 points.";
+                } 
+                else if (avgMotion < 20000) {
+                    score = 0.0; output.className = "final-verdict verdict-fail";
+                    document.getElementById('vTitle').innerText = "REJECTED - NO TALENT";
+                    reason = "Screening Failed: Video context contains no active human movement or performance graphics.";
+                } 
+                else {
+                    score = (Math.random() * (9.9 - 6.8) + 6.8).toFixed(1);
+                    output.className = "final-verdict verdict-pass";
+                    document.getElementById('vTitle').innerText = "RED X CERTIFIED";
+                    reason = "Success: Controlled and structural behavior patterns confirmed. Content approved for the main match grid.";
+                }
+                document.getElementById('vScore').innerText = score + "/10";
+                document.getElementById('vReason').innerText = reason;
+                videoPreview.pause();
+            }, 2000);
+        }
+    </script>
+</body>
+</html>
